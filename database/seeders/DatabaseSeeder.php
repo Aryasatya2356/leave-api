@@ -2,24 +2,20 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach (UserRole::cases() as $role) {
+            $user = User::firstOrNew(['email' => "{$role->value}@demo.test"]);
+            $user->name = 'Demo ' . ucfirst($role->value);
+            $user->password = 'password123';
+            $user->role = $role;
+            $user->save();
+        }
     }
 }
